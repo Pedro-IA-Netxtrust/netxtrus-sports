@@ -1,0 +1,36 @@
+{
+  "name": "netxtrus-volleyball-analysis",
+  "version": "1.0.0",
+  "description": "Sistema de análisis automatizado de partidos de voleibol usando IA (Gemini y OpenAI) a través de n8n",
+  "main": "index.js",
+  "scripts": {
+    "start": "n8n start",
+    "dev": "n8n start --tunnel",
+    "extract-frames": "bash ./scripts/ffmpeg-extractor.sh"
+  },
+  "keywords": [
+    "volleyball",
+    "sports analytics",
+    "ai",
+    "computer vision",
+    "gemini",
+    "openai",
+    "n8n",
+    "video analysis"
+  ],
+  "author": "Netxtrust",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pedro-IA-Netxtrust/netxtrus-sports.git"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "optionalDependencies": {
+    "n8n": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

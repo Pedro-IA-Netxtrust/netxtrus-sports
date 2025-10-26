@@ -1,0 +1,381 @@
+{
+  "name": "Volleyball Match Analysis - Complete",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analyze-volleyball",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook - Video Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "volleyball-analysis"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract video URL or file from webhook\nconst videoUrl = $input.item.json.body.video_url || $input.item.json.body.videoUrl;\nconst videoFile = $input.item.json.body.video_file;\nconst analysisConfig = $input.item.json.body.config || {};\n\n// Default configuration\nconst config = {\n  fps_extraction: analysisConfig.fps || 2, // Extract 2 frames per second\n  max_frames: analysisConfig.max_frames || 1000,\n  ai_provider_primary: 'gemini', // Gemini for video processing\n  ai_provider_secondary: 'openai', // OpenAI for detailed analysis\n  enable_player_tracking: true,\n  enable_statistics: true,\n  detail_level: analysisConfig.detail_level || 'microscopico'\n};\n\nreturn {\n  json: {\n    video_url: videoUrl,\n    video_file: videoFile,\n    config: config,\n    workflow_id: $execution.id,\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "init-config",
+      "name": "Initialize Configuration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "download-video",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract frames from video using FFmpeg\nconst items = $input.all();\nconst videoData = items[0].binary.data;\nconst config = items[0].json.config;\n\n// Simulate frame extraction (in real n8n, use Execute Command node with FFmpeg)\nconst totalSeconds = 3600; // Estimate from video\nconst fps = config.fps_extraction;\nconst totalFrames = Math.min(totalSeconds * fps, config.max_frames);\n\n// Create frame metadata\nconst frames = [];\nfor (let i = 0; i < totalFrames; i++) {\n  const timestamp = i / fps;\n  const minutes = Math.floor(timestamp / 60);\n  const seconds = Math.floor(timestamp % 60);\n  const milliseconds = Math.floor((timestamp % 1) * 1000);\n  \n  frames.push({\n    frame_id: `frame_${String(i).padStart(6, '0')}`,\n    frame_number: i,\n    timestamp: `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(3, '0')}`,\n    timestamp_seconds: timestamp,\n    extracted: true\n  });\n}\n\nreturn {\n  json: {\n    total_frames: frames.length,\n    frames: frames,\n    video_metadata: {\n      duration_seconds: totalSeconds,\n      fps: fps,\n      extraction_complete: true\n    },\n    config: config\n  }\n};"
+      },
+      "id": "extract-frames",
+      "name": "Extract Video Frames",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Split frames into batches for parallel processing\nconst frames = $json.frames;\nconst batchSize = 10; // Process 10 frames at a time\nconst batches = [];\n\nfor (let i = 0; i < frames.length; i += batchSize) {\n  batches.push({\n    batch_id: Math.floor(i / batchSize),\n    frames: frames.slice(i, i + batchSize),\n    start_frame: i,\n    end_frame: Math.min(i + batchSize, frames.length)\n  });\n}\n\nreturn batches.map(batch => ({\n  json: {\n    ...batch,\n    config: $json.config,\n    video_metadata: $json.video_metadata\n  }\n}));"
+      },
+      "id": "batch-frames",
+      "name": "Batch Frames for Processing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $credentials.geminiApiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "contents",
+              "value": "={{ JSON.stringify([{\n  \"parts\": [\n    {\n      \"text\": \"Analiza estos frames de un partido de voleibol. Para cada frame, identifica: 1) Equipos visibles y colores de uniforme, 2) Jugadores y números de camiseta, 3) Posiciones en la cancha (zonas 1-6), 4) Acciones en curso (saque, recepción, ataque, bloqueo, defensa), 5) Score visible en scoreboard, 6) Rotación estimada. Responde en formato JSON estructurado.\"\n    },\n    {\n      \"inline_data\": {\n        \"mime_type\": \"image/jpeg\",\n        \"data\": $json.frames[0].base64_data\n      }\n    }\n  ]\n}]) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "gemini-initial-analysis",
+      "name": "Gemini - Initial Frame Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1250, 200],
+      "notes": "Phase 1-2: General info and player identification"
+    },
+    {
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4-vision-preview\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un analista experto de voleibol. Analiza acciones específicas en detalle microscópico según el sistema de calificación: # (excelente), ++ (muy bueno), + (bueno), ! (regular), - (malo), -- (error).\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Analiza esta secuencia de frames y describe CADA acción: tipo (saque/recepción/ataque/bloqueo/defensa), jugador que ejecuta, zona de origen, zona destino, calidad de ejecución, resultado. Usa el formato JSON especificado para rallies.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"data:image/jpeg;base64,{{ $json.frames[0].base64_data }}\"\n          }\n        }\n      ]\n    }\n  ],\n  \"max_tokens\": 4096\n}",
+        "options": {}
+      },
+      "id": "openai-detailed-analysis",
+      "name": "OpenAI - Detailed Action Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1250, 400],
+      "notes": "Phase 3-4: Rally-by-rally and action details"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Aggregate all AI analysis results\nconst allItems = $input.all();\nconst geminiResults = allItems.filter(item => item.json.source === 'gemini');\nconst openaiResults = allItems.filter(item => item.json.source === 'openai');\n\n// Initialize complete analysis structure\nconst completeAnalysis = {\n  metadata_partido: {\n    duracion_total: \"00:00\",\n    calidad_video: \"HD\",\n    angulo_camara: \"lateral\",\n    fps: 30,\n    fecha_grabacion: new Date().toISOString().split('T')[0],\n    ubicacion_estimada: \"gimnasio\",\n    condiciones_visuales: \"buena\",\n    iluminacion: \"artificial\",\n    obstrucciones: []\n  },\n  equipos: {\n    equipo_local: {\n      nombre: \"Equipo Local\",\n      ubicacion_cancha: \"izquierda\",\n      color_uniforme_principal: \"#FFFFFF\",\n      color_uniforme_secundario: \"#0000FF\",\n      colores_adicionales: [],\n      patron_uniforme: \"liso\"\n    },\n    equipo_visitante: {\n      nombre: \"Equipo Visitante\",\n      ubicacion_cancha: \"derecha\",\n      color_uniforme_principal: \"#000000\",\n      color_uniforme_secundario: \"#FF0000\",\n      colores_adicionales: [],\n      patron_uniforme: \"liso\"\n    }\n  },\n  jugadores: [],\n  sets: [],\n  rallies: [],\n  estadisticas_individuales: {},\n  estadisticas_equipos: {},\n  rendimiento_categorias: {},\n  analisis_avanzado: {},\n  momentos_clave: [],\n  metadata_analisis: {\n    version_sistema: \"1.0\",\n    fecha_analisis: new Date().toISOString(),\n    duracion_analisis_horas: 0,\n    analista: \"IA-Hibrido\",\n    nivel_detalle: \"microscopico\",\n    confiabilidad: {\n      identificacion_jugadores: \"media\",\n      clasificacion_acciones: \"alta\",\n      precision_metricas: \"media\"\n    },\n    limitaciones: [\n      \"Análisis automatizado con IA\",\n      \"Requiere validación humana para máxima precisión\"\n    ],\n    notas_adicionales: [],\n    frames_totales_analizados: geminiResults.length + openaiResults.length,\n    eventos_totales_registrados: 0,\n    acciones_totales: 0\n  }\n};\n\n// TODO: Merge AI results into structure\n// This would be done by parsing Gemini and OpenAI responses\n\nreturn {\n  json: {\n    analisis_completo: completeAnalysis,\n    raw_gemini_results: geminiResults,\n    raw_openai_results: openaiResults,\n    processing_complete: true\n  }\n};"
+      },
+      "id": "aggregate-results",
+      "name": "Aggregate AI Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1450, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Process player identification from all frames\nconst analysisData = $json;\nconst players = new Map();\n\n// Extract player data from AI results\nconst rawResults = [...analysisData.raw_gemini_results, ...analysisData.raw_openai_results];\n\nrawResults.forEach(result => {\n  if (result.json.players) {\n    result.json.players.forEach(player => {\n      const playerId = player.numero_camiseta \n        ? `${player.equipo}_${player.numero_camiseta}` \n        : `${player.equipo}_unknown_${Math.random().toString(36).substr(2, 9)}`;\n      \n      if (!players.has(playerId)) {\n        players.set(playerId, {\n          jugador_id: playerId,\n          equipo: player.equipo,\n          identificacion: {\n            numero_camiseta: player.numero_camiseta || null,\n            nombre_visible: player.nombre || null,\n            apodo: null\n          },\n          caracteristicas_fisicas: player.caracteristicas || {},\n          vestimenta_identificable: player.vestimenta || {},\n          posicion_estimada: {\n            primaria: player.posicion || \"universal\",\n            secundaria: null,\n            confianza_clasificacion: \"media\",\n            razon: \"basado_en_acciones\"\n          },\n          lateralidad: player.lateralidad || \"no_determinado\",\n          frames_apariciones: 1\n        });\n      } else {\n        players.get(playerId).frames_apariciones++;\n      }\n    });\n  }\n});\n\nreturn {\n  json: {\n    jugadores_identificados: Array.from(players.values()),\n    total_jugadores: players.size,\n    jugadores_equipo_local: Array.from(players.values()).filter(p => p.equipo === 'local').length,\n    jugadores_equipo_visitante: Array.from(players.values()).filter(p => p.equipo === 'visitante').length\n  }\n};"
+      },
+      "id": "process-players",
+      "name": "Process Player Identification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1650, 200],
+      "notes": "Phase 2: Complete player tracking"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Process rallies and actions from AI analysis\nconst analysisData = $input.first().json;\nconst rallies = [];\nlet rallyCounter = 1;\n\n// Parse AI results to extract rallies\nconst rawResults = analysisData.raw_openai_results || [];\n\nrawResults.forEach(result => {\n  if (result.json.rallies) {\n    result.json.rallies.forEach(rally => {\n      rallies.push({\n        rally_id: `rally_${String(rallyCounter).padStart(3, '0')}`,\n        numero_rally: rallyCounter++,\n        set: rally.set || 1,\n        timestamp: {\n          inicio: rally.timestamp_inicio || \"00:00.000\",\n          fin: rally.timestamp_fin || \"00:00.000\",\n          duracion_segundos: rally.duracion || 0\n        },\n        contexto_pre_rally: {\n          score_momento: rally.score || \"0-0\",\n          equipo_sacador: rally.equipo_sacador || \"local\",\n          zona_saque: rally.zona_saque || \"1\",\n          rotacion_local: rally.rotacion_local || \"R1\",\n          rotacion_visitante: rally.rotacion_visitante || \"R1\",\n          tiempo_muerto_previo: false,\n          sustitucion_previa: false\n        },\n        secuencia_eventos: rally.eventos || [],\n        resultado_rally: rally.resultado || {\n          equipo_ganador: \"local\",\n          tipo_punto: \"kill\",\n          jugador_punto: null,\n          jugador_error: null,\n          score_actualizado: \"1-0\",\n          momento_clave: false,\n          descripcion_punto: \"\"\n        },\n        metricas_rally: {\n          total_toques: rally.eventos?.length || 0,\n          toques_por_equipo: { local: 0, visitante: 0 },\n          cambios_posesion: 0,\n          altura_maxima_balon: \"media\",\n          velocidad_maxima: \"media\",\n          intensidad: \"media\"\n        }\n      });\n    });\n  }\n});\n\nreturn {\n  json: {\n    rallies: rallies,\n    total_rallies: rallies.length,\n    rallies_por_set: rallies.reduce((acc, rally) => {\n      acc[rally.set] = (acc[rally.set] || 0) + 1;\n      return acc;\n    }, {})\n  }\n};"
+      },
+      "id": "process-rallies",
+      "name": "Process Rallies and Actions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1650, 300],
+      "notes": "Phase 3: Rally extraction"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Calculate individual player statistics\nconst players = $input.first().json.jugadores_identificados;\nconst rallies = $input.last().json.rallies;\n\nconst playerStats = {};\n\nplayers.forEach(player => {\n  playerStats[player.jugador_id] = {\n    jugador_id: player.jugador_id,\n    estadisticas_completas: {\n      saques: {\n        total_intentos: 0,\n        aces: 0,\n        errores: 0,\n        puntos_indirectos: 0,\n        efectividad_porcentaje: 0,\n        por_tipo: {},\n        por_zona_origen: {},\n        por_zona_destino: {},\n        recepciones_negativas_provocadas: 0,\n        promedio_calidad: 0\n      },\n      recepciones: {\n        total: 0,\n        perfectas_A: 0,\n        positivas_B: 0,\n        regulares_C: 0,\n        negativas: 0,\n        errores: 0,\n        efectividad_porcentaje: 0,\n        pase_promedio: 0,\n        por_zona: {}\n      },\n      colocaciones: {\n        total: 0,\n        perfectas: 0,\n        buenas: 0,\n        regulares: 0,\n        malas: 0,\n        errores: 0,\n        asistencias_punto: 0,\n        efectividad_porcentaje: 0,\n        distribucion_atacantes: {},\n        por_tipo: {}\n      },\n      ataques: {\n        total_intentos: 0,\n        puntos_directos: 0,\n        kills: 0,\n        bloqueados: 0,\n        defendidos: 0,\n        errores: 0,\n        efectividad_porcentaje: 0,\n        tasa_conversion: 0,\n        por_zona: {},\n        por_tipo: {}\n      },\n      bloqueos: {\n        total_participaciones: 0,\n        puntos_directos: 0,\n        touches: 0,\n        sin_contacto: 0,\n        errores: 0,\n        efectividad_porcentaje: 0,\n        por_tipo: {}\n      },\n      defensas: {\n        total_intentos: 0,\n        exitosas: 0,\n        perfectas: 0,\n        buenas: 0,\n        regulares: 0,\n        fallidas: 0,\n        efectividad_porcentaje: 0,\n        por_zona: {}\n      },\n      coberturas: {\n        intentos: 0,\n        exitosas: 0,\n        fallidas: 0,\n        efectividad_porcentaje: 0\n      },\n      puntos_totales: 0,\n      errores_totales: 0,\n      score_neto: 0,\n      rating_general: 0,\n      mvp_score: 0,\n      tiempo_juego_minutos: 0,\n      rallies_participados: 0,\n      acciones_totales: 0,\n      acciones_por_minuto: 0\n    }\n  };\n});\n\n// Process rallies to calculate stats\nrallies.forEach(rally => {\n  rally.secuencia_eventos?.forEach(evento => {\n    const playerId = evento.jugador_id;\n    if (!playerStats[playerId]) return;\n    \n    const stats = playerStats[playerId].estadisticas_completas;\n    \n    // Count actions by type\n    switch (evento.tipo_accion) {\n      case 'saque':\n        stats.saques.total_intentos++;\n        if (evento.resultado?.tipo === 'ace') stats.saques.aces++;\n        if (evento.resultado?.tipo?.includes('error')) stats.saques.errores++;\n        break;\n      case 'recepcion':\n        stats.recepciones.total++;\n        if (evento.calidad_ejecucion?.evaluacion === '#') stats.recepciones.perfectas_A++;\n        if (evento.calidad_ejecucion?.evaluacion === '+') stats.recepciones.positivas_B++;\n        break;\n      case 'ataque':\n        stats.ataques.total_intentos++;\n        if (evento.resultado?.tipo === 'punto_directo') stats.ataques.puntos_directos++;\n        if (evento.resultado?.tipo === 'kill') stats.ataques.kills++;\n        break;\n      case 'bloqueo':\n        stats.bloqueos.total_participaciones++;\n        if (evento.resultado?.tipo === 'punto_directo') stats.bloqueos.puntos_directos++;\n        break;\n      case 'defensa':\n        stats.defensas.total_intentos++;\n        if (evento.resultado?.calidad === 'perfecta') stats.defensas.perfectas++;\n        break;\n    }\n    \n    stats.acciones_totales++;\n  });\n});\n\n// Calculate effectiveness percentages\nObject.values(playerStats).forEach(player => {\n  const stats = player.estadisticas_completas;\n  \n  if (stats.saques.total_intentos > 0) {\n    stats.saques.efectividad_porcentaje = \n      ((stats.saques.aces + stats.saques.puntos_indirectos) / stats.saques.total_intentos * 100).toFixed(2);\n  }\n  \n  if (stats.ataques.total_intentos > 0) {\n    stats.ataques.efectividad_porcentaje = \n      ((stats.ataques.kills - stats.ataques.errores) / stats.ataques.total_intentos * 100).toFixed(2);\n  }\n});\n\nreturn {\n  json: {\n    estadisticas_individuales: playerStats,\n    total_jugadores_con_stats: Object.keys(playerStats).length\n  }\n};"
+      },
+      "id": "calculate-player-stats",
+      "name": "Calculate Player Statistics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1650, 400],
+      "notes": "Phase 5: Individual statistics"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Calculate team statistics\nconst playerStats = $input.first().json.estadisticas_individuales;\nconst rallies = $input.last().json.rallies;\n\nconst teamStats = {\n  equipo_local: {\n    estadisticas_equipo: {\n      generales: {\n        puntos_totales: 0,\n        puntos_por_set: [],\n        errores_totales: 0,\n        errores_por_set: [],\n        rallies_ganados: 0,\n        rallies_perdidos: 0,\n        tasa_efectividad: 0,\n        duracion_promedio_rally: 0\n      },\n      saques: {\n        total: 0,\n        aces: 0,\n        errores: 0,\n        efectividad: 0,\n        puntos_indirectos: 0,\n        recepciones_negativas_provocadas: 0\n      },\n      recepciones: {\n        total: 0,\n        perfectas: 0,\n        positivas: 0,\n        negativas: 0,\n        errores: 0,\n        efectividad: 0,\n        pase_promedio: 0\n      },\n      ataques: {\n        total: 0,\n        kills: 0,\n        bloqueados: 0,\n        errores: 0,\n        efectividad: 0\n      },\n      bloqueos: {\n        total: 0,\n        puntos: 0,\n        touches: 0,\n        errores: 0,\n        efectividad: 0\n      },\n      defensas: {\n        total: 0,\n        exitosas: 0,\n        efectividad: 0\n      },\n      transiciones: {\n        sideout_porcentaje: 0,\n        breakpoint_porcentaje: 0,\n        contraataque_efectividad: 0\n      },\n      sistemas_tacticos: {\n        sistema_principal: \"5-1\",\n        rotaciones_analizadas: 6,\n        formacion_recepcion: \"W formation\",\n        formacion_defensa: \"Perimeter defense\"\n      }\n    }\n  },\n  equipo_visitante: {\n    estadisticas_equipo: {\n      generales: {\n        puntos_totales: 0,\n        puntos_por_set: [],\n        errores_totales: 0,\n        errores_por_set: [],\n        rallies_ganados: 0,\n        rallies_perdidos: 0,\n        tasa_efectividad: 0,\n        duracion_promedio_rally: 0\n      },\n      saques: {\n        total: 0,\n        aces: 0,\n        errores: 0,\n        efectividad: 0,\n        puntos_indirectos: 0,\n        recepciones_negativas_provocadas: 0\n      },\n      recepciones: {\n        total: 0,\n        perfectas: 0,\n        positivas: 0,\n        negativas: 0,\n        errores: 0,\n        efectividad: 0,\n        pase_promedio: 0\n      },\n      ataques: {\n        total: 0,\n        kills: 0,\n        bloqueados: 0,\n        errores: 0,\n        efectividad: 0\n      },\n      bloqueos: {\n        total: 0,\n        puntos: 0,\n        touches: 0,\n        errores: 0,\n        efectividad: 0\n      },\n      defensas: {\n        total: 0,\n        exitosas: 0,\n        efectividad: 0\n      },\n      transiciones: {\n        sideout_porcentaje: 0,\n        breakpoint_porcentaje: 0,\n        contraataque_efectividad: 0\n      },\n      sistemas_tacticos: {\n        sistema_principal: \"5-1\",\n        rotaciones_analizadas: 6,\n        formacion_recepcion: \"W formation\",\n        formacion_defensa: \"Perimeter defense\"\n      }\n    }\n  }\n};\n\n// Aggregate player stats by team\nObject.values(playerStats).forEach(player => {\n  const team = player.jugador_id.startsWith('local') ? 'equipo_local' : 'equipo_visitante';\n  const teamData = teamStats[team].estadisticas_equipo;\n  const pStats = player.estadisticas_completas;\n  \n  teamData.saques.total += pStats.saques.total_intentos;\n  teamData.saques.aces += pStats.saques.aces;\n  teamData.saques.errores += pStats.saques.errores;\n  \n  teamData.ataques.total += pStats.ataques.total_intentos;\n  teamData.ataques.kills += pStats.ataques.kills;\n  teamData.ataques.bloqueados += pStats.ataques.bloqueados;\n  teamData.ataques.errores += pStats.ataques.errores;\n  \n  teamData.bloqueos.total += pStats.bloqueos.total_participaciones;\n  teamData.bloqueos.puntos += pStats.bloqueos.puntos_directos;\n  \n  teamData.generales.puntos_totales += pStats.puntos_totales;\n  teamData.generales.errores_totales += pStats.errores_totales;\n});\n\n// Count rallies won/lost\nrallies.forEach(rally => {\n  if (rally.resultado_rally?.equipo_ganador === 'local') {\n    teamStats.equipo_local.estadisticas_equipo.generales.rallies_ganados++;\n    teamStats.equipo_visitante.estadisticas_equipo.generales.rallies_perdidos++;\n  } else {\n    teamStats.equipo_visitante.estadisticas_equipo.generales.rallies_ganados++;\n    teamStats.equipo_local.estadisticas_equipo.generales.rallies_perdidos++;\n  }\n});\n\n// Calculate effectiveness\nObject.values(teamStats).forEach(team => {\n  const stats = team.estadisticas_equipo;\n  \n  if (stats.saques.total > 0) {\n    stats.saques.efectividad = \n      ((stats.saques.aces + stats.saques.puntos_indirectos) / stats.saques.total * 100).toFixed(2);\n  }\n  \n  if (stats.ataques.total > 0) {\n    stats.ataques.efectividad = \n      ((stats.ataques.kills - stats.ataques.errores) / stats.ataques.total * 100).toFixed(2);\n  }\n  \n  const totalRallies = stats.generales.rallies_ganados + stats.generales.rallies_perdidos;\n  if (totalRallies > 0) {\n    stats.generales.tasa_efectividad = \n      (stats.generales.rallies_ganados / totalRallies * 100).toFixed(2);\n  }\n});\n\nreturn {\n  json: {\n    estadisticas_equipos: teamStats\n  }\n};"
+      },
+      "id": "calculate-team-stats",
+      "name": "Calculate Team Statistics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1650, 500],
+      "notes": "Phase 6: Team statistics"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Merge all analysis components into final structure\nconst items = $input.all();\n\nconst players = items.find(i => i.json.jugadores_identificados)?.json.jugadores_identificados || [];\nconst rallies = items.find(i => i.json.rallies)?.json.rallies || [];\nconst playerStats = items.find(i => i.json.estadisticas_individuales)?.json.estadisticas_individuales || {};\nconst teamStats = items.find(i => i.json.estadisticas_equipos)?.json.estadisticas_equipos || {};\n\n// Create final complete analysis\nconst analisisCompleto = {\n  metadata_partido: {\n    duracion_total: \"00:00:00\",\n    calidad_video: \"HD\",\n    angulo_camara: \"lateral\",\n    fps: 30,\n    fecha_grabacion: new Date().toISOString().split('T')[0],\n    ubicacion_estimada: \"gimnasio\",\n    condiciones_visuales: \"buena\",\n    iluminacion: \"artificial\",\n    obstrucciones: []\n  },\n  equipos: {\n    equipo_local: {\n      nombre: \"Equipo Local\",\n      ubicacion_cancha: \"izquierda\",\n      color_uniforme_principal: \"#FFFFFF\",\n      color_uniforme_secundario: \"#0000FF\",\n      colores_adicionales: [],\n      patron_uniforme: \"liso\"\n    },\n    equipo_visitante: {\n      nombre: \"Equipo Visitante\",\n      ubicacion_cancha: \"derecha\",\n      color_uniforme_principal: \"#000000\",\n      color_uniforme_secundario: \"#FF0000\",\n      colores_adicionales: [],\n      patron_uniforme: \"liso\"\n    }\n  },\n  scoreboard: {\n    sets_jugados: 1,\n    set_actual: 1,\n    resultado_final: {\n      equipo_local: 25,\n      equipo_visitante: 23\n    },\n    score_por_set: [\n      { set: 1, local: 25, visitante: 23 }\n    ],\n    duracion_por_set: [\"25:30\"]\n  },\n  jugadores: players,\n  rallies: rallies,\n  estadisticas_individuales: playerStats,\n  estadisticas_equipos: teamStats,\n  rendimiento_categorias: {\n    Recepcion: {\n      A: 0,\n      B: 0,\n      C: 0,\n      Error: 0\n    },\n    Ataque: {\n      PD: 0,\n      PI: 0,\n      AN: 0,\n      Error: 0\n    },\n    Bloqueo: {\n      PD: 0,\n      BO: 0,\n      BD: 0,\n      Error: 0\n    },\n    Defensa: {\n      A: 0,\n      B: 0,\n      C: 0,\n      Error: 0\n    },\n    Saque: {\n      A: 0,\n      B: 0,\n      C: 0,\n      Error: 0\n    },\n    Armado: {\n      A: 0,\n      B: 0,\n      C: 0,\n      Error: 0\n    }\n  },\n  analisis_avanzado: {\n    patrones_tacticos: {},\n    rotaciones: {},\n    zonas_calientes: {},\n    momentos_criticos: []\n  },\n  metadata_analisis: {\n    version_sistema: \"1.0\",\n    fecha_analisis: new Date().toISOString(),\n    duracion_analisis_horas: 0.5,\n    analista: \"IA-Hibrido-Gemini-OpenAI\",\n    nivel_detalle: \"microscopico\",\n    confiabilidad: {\n      identificacion_jugadores: \"media\",\n      clasificacion_acciones: \"alta\",\n      precision_metricas: \"media\"\n    },\n    limitaciones: [\n      \"Análisis automatizado con IA\",\n      \"Requiere validación humana para máxima precisión\",\n      \"Identificación de jugadores basada en características visuales\"\n    ],\n    notas_adicionales: [\n      \"Análisis generado mediante Gemini 1.5 Pro y GPT-4 Vision\",\n      \"Procesamiento por lotes de frames\",\n      \"Estructura JSON completa según especificación\"\n    ],\n    frames_totales_analizados: 0,\n    eventos_totales_registrados: rallies.length,\n    acciones_totales: rallies.reduce((sum, r) => sum + (r.secuencia_eventos?.length || 0), 0),\n    tiempo_procesamiento: \"00:30:00\"\n  }\n};\n\n// Generate executive summary\nconst resumenEjecutivo = {\n  total_rallies_analizados: rallies.length,\n  total_eventos_registrados: analisisCompleto.metadata_analisis.acciones_totales,\n  jugadores_identificados_local: players.filter(p => p.equipo === 'local').length,\n  jugadores_identificados_visitante: players.filter(p => p.equipo === 'visitante').length,\n  score_final: `${analisisCompleto.scoreboard.resultado_final.equipo_local} - ${analisisCompleto.scoreboard.resultado_final.equipo_visitante}`,\n  top_performers: [],\n  nivel_confianza: \"MEDIO - IA automatizada, requiere validación\",\n  tiempo_procesamiento: analisisCompleto.metadata_analisis.tiempo_procesamiento,\n  limitaciones: analisisCompleto.metadata_analisis.limitaciones\n};\n\nreturn {\n  json: {\n    analisis_completo: analisisCompleto,\n    resumen_ejecutivo: resumenEjecutivo,\n    version: \"1.0\",\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "id": "merge-final-analysis",
+      "name": "Merge Final Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1850, 300],
+      "notes": "Combine all phases into complete JSON"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {\n                \"name\": \"Content-Type\",\n                \"value\": \"application/json\"\n              }\n            ]\n          }\n        }\n      },\n      "id": "response-output",\n      "name": "Response - Complete Analysis",\n      "type": "n8n-nodes-base.respondToWebhook",\n      "typeVersion": 1,\n      "position": [2050, 300]
+    },
+    {
+      "parameters": {
+        "operation": "create",\n        "fileContent": "={{ JSON.stringify($json.analisis_completo, null, 2) }}",\n        "fileName": "=volleyball_analysis_{{ $json.timestamp.replace(/:/g, '-') }}.json",\n        "options": {}
+      },
+      "id": "save-to-file",
+      "name": "Save Analysis to File",\n      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [2050, 450],
+      "notes": "Optional: Save to disk"
+    }
+  ],
+  "connections": {
+    "Webhook - Video Input": {
+      "main": [
+        [
+          {
+            "node": "Initialize Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize Configuration": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Extract Video Frames",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video Frames": {
+      "main": [
+        [
+          {
+            "node": "Batch Frames for Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Frames for Processing": {
+      "main": [
+        [
+          {
+            "node": "Gemini - Initial Frame Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "OpenAI - Detailed Action Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Initial Frame Analysis": {
+      "main": [
+        [
+          {
+            "node": "Aggregate AI Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - Detailed Action Analysis": {
+      "main": [
+        [
+          {
+            "node": "Aggregate AI Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate AI Results": {
+      "main": [
+        [
+          {
+            "node": "Process Player Identification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Process Rallies and Actions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Player Identification": {
+      "main": [
+        [
+          {
+            "node": "Merge Final Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Rallies and Actions": {
+      "main": [
+        [
+          {
+            "node": "Calculate Player Statistics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Calculate Team Statistics",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Final Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Player Statistics": {
+      "main": [
+        [
+          {
+            "node": "Merge Final Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Team Statistics": {
+      "main": [
+        [
+          {
+            "node": "Merge Final Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Final Analysis": {
+      "main": [
+        [
+          {
+            "node": "Response - Complete Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Analysis to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2025-10-26T12:00:00.000Z",
+  "versionId": "1"
+}

@@ -1,0 +1,295 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Volleyball Match Complete Analysis Schema",
+  "type": "object",
+  "required": ["analisis_completo"],
+  "properties": {
+    "analisis_completo": {
+      "type": "object",
+      "required": [
+        "metadata_partido",
+        "equipos",
+        "jugadores",
+        "rallies",
+        "estadisticas_individuales",
+        "estadisticas_equipos",
+        "metadata_analisis"
+      ],
+      "properties": {
+        "metadata_partido": {
+          "type": "object",
+          "properties": {
+            "duracion_total": { "type": "string", "pattern": "^\\d{2}:\\d{2}:\\d{2}$" },
+            "calidad_video": { "type": "string", "enum": ["HD", "SD", "4K", "FHD"] },
+            "angulo_camara": { "type": "string" },
+            "fps": { "type": "number" },
+            "fecha_grabacion": { "type": "string", "format": "date" },
+            "ubicacion_estimada": { "type": "string" },
+            "condiciones_visuales": { "type": "string", "enum": ["excelente", "buena", "regular", "dificil"] },
+            "iluminacion": { "type": "string", "enum": ["natural", "artificial", "mixta"] },
+            "obstrucciones": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "equipos": {
+          "type": "object",
+          "properties": {
+            "equipo_local": { "$ref": "#/definitions/equipo" },
+            "equipo_visitante": { "$ref": "#/definitions/equipo" }
+          }
+        },
+        "jugadores": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/jugador" }
+        },
+        "rallies": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/rally" }
+        },
+        "estadisticas_individuales": {
+          "type": "object",
+          "patternProperties": {
+            "^.*$": { "$ref": "#/definitions/estadisticas_jugador" }
+          }
+        },
+        "estadisticas_equipos": {
+          "type": "object"
+        },
+        "rendimiento_categorias": {
+          "type": "object",
+          "properties": {
+            "Recepcion": { "$ref": "#/definitions/categoria_rendimiento" },
+            "Ataque": { "$ref": "#/definitions/categoria_rendimiento" },
+            "Bloqueo": { "$ref": "#/definitions/categoria_rendimiento" },
+            "Defensa": { "$ref": "#/definitions/categoria_rendimiento" },
+            "Saque": { "$ref": "#/definitions/categoria_rendimiento" },
+            "Armado": { "$ref": "#/definitions/categoria_rendimiento" }
+          }
+        },
+        "metadata_analisis": {
+          "type": "object",
+          "required": ["version_sistema", "fecha_analisis", "nivel_detalle"],
+          "properties": {
+            "version_sistema": { "type": "string" },
+            "fecha_analisis": { "type": "string", "format": "date-time" },
+            "duracion_analisis_horas": { "type": "number" },
+            "analista": { "type": "string" },
+            "nivel_detalle": { "type": "string", "enum": ["basico", "intermedio", "microscopico"] },
+            "confiabilidad": {
+              "type": "object",
+              "properties": {
+                "identificacion_jugadores": { "type": "string", "enum": ["alta", "media", "baja"] },
+                "clasificacion_acciones": { "type": "string", "enum": ["alta", "media", "baja"] },
+                "precision_metricas": { "type": "string", "enum": ["alta", "media", "baja"] }
+              }
+            },
+            "limitaciones": { "type": "array", "items": { "type": "string" } },
+            "notas_adicionales": { "type": "array", "items": { "type": "string" } },
+            "frames_totales_analizados": { "type": "number" },
+            "eventos_totales_registrados": { "type": "number" },
+            "acciones_totales": { "type": "number" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "equipo": {
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "ubicacion_cancha": { "type": "string", "enum": ["izquierda", "derecha", "cerca", "lejos"] },
+        "color_uniforme_principal": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "color_uniforme_secundario": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "colores_adicionales": { "type": "array", "items": { "type": "string" } },
+        "patron_uniforme": { "type": "string" }
+      }
+    },
+    "jugador": {
+      "type": "object",
+      "required": ["jugador_id", "equipo"],
+      "properties": {
+        "jugador_id": { "type": "string" },
+        "equipo": { "type": "string", "enum": ["local", "visitante"] },
+        "identificacion": {
+          "type": "object",
+          "properties": {
+            "numero_camiseta": { "type": ["string", "null"] },
+            "nombre_visible": { "type": ["string", "null"] },
+            "apodo": { "type": ["string", "null"] }
+          }
+        },
+        "caracteristicas_fisicas": { "type": "object" },
+        "vestimenta_identificable": { "type": "object" },
+        "posicion_estimada": {
+          "type": "object",
+          "properties": {
+            "primaria": {
+              "type": "string",
+              "enum": ["colocador", "opuesto", "central", "punta_receptor", "libero", "universal"]
+            },
+            "secundaria": { "type": ["string", "null"] },
+            "confianza_clasificacion": { "type": "string", "enum": ["alta", "media", "baja"] },
+            "razon": { "type": "string" }
+          }
+        },
+        "lateralidad": { "type": "string", "enum": ["diestro", "zurdo", "ambidiestro", "no_determinado"] }
+      }
+    },
+    "rally": {
+      "type": "object",
+      "required": ["rally_id", "numero_rally", "set"],
+      "properties": {
+        "rally_id": { "type": "string" },
+        "numero_rally": { "type": "number" },
+        "set": { "type": "number", "minimum": 1, "maximum": 5 },
+        "timestamp": {
+          "type": "object",
+          "properties": {
+            "inicio": { "type": "string" },
+            "fin": { "type": "string" },
+            "duracion_segundos": { "type": "number" }
+          }
+        },
+        "contexto_pre_rally": { "type": "object" },
+        "secuencia_eventos": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/evento" }
+        },
+        "resultado_rally": {
+          "type": "object",
+          "properties": {
+            "equipo_ganador": { "type": "string", "enum": ["local", "visitante"] },
+            "tipo_punto": { "type": "string" },
+            "jugador_punto": { "type": ["string", "null"] },
+            "jugador_error": { "type": ["string", "null"] },
+            "score_actualizado": { "type": "string" },
+            "momento_clave": { "type": "boolean" },
+            "descripcion_punto": { "type": "string" }
+          }
+        },
+        "metricas_rally": {
+          "type": "object",
+          "properties": {
+            "total_toques": { "type": "number" },
+            "toques_por_equipo": { "type": "object" },
+            "cambios_posesion": { "type": "number" },
+            "intensidad": { "type": "string", "enum": ["baja", "media", "alta", "extrema"] }
+          }
+        }
+      }
+    },
+    "evento": {
+      "type": "object",
+      "required": ["evento_id", "jugador_id", "equipo", "tipo_accion"],
+      "properties": {
+        "evento_id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "numero_secuencia": { "type": "number" },
+        "jugador_id": { "type": "string" },
+        "equipo": { "type": "string", "enum": ["local", "visitante"] },
+        "tipo_accion": {
+          "type": "string",
+          "enum": ["saque", "recepcion", "colocacion", "ataque", "bloqueo", "defensa", "cobertura"]
+        },
+        "subtipo_especifico": { "type": "object" },
+        "zona_origen": { "type": "string" },
+        "zona_destino": { "type": "string" },
+        "calidad_ejecucion": {
+          "type": "object",
+          "properties": {
+            "evaluacion": { "type": "string", "enum": ["#", "++", "+", "!", "-", "--"] },
+            "precision": { "type": "number", "minimum": 1, "maximum": 10 },
+            "potencia": { "type": "number", "minimum": 1, "maximum": 10 }
+          }
+        },
+        "resultado_inmediato": { "type": "object" }
+      }
+    },
+    "estadisticas_jugador": {
+      "type": "object",
+      "properties": {
+        "jugador_id": { "type": "string" },
+        "estadisticas_completas": {
+          "type": "object",
+          "properties": {
+            "saques": { "$ref": "#/definitions/stats_saques" },
+            "recepciones": { "$ref": "#/definitions/stats_recepciones" },
+            "colocaciones": { "$ref": "#/definitions/stats_colocaciones" },
+            "ataques": { "$ref": "#/definitions/stats_ataques" },
+            "bloqueos": { "$ref": "#/definitions/stats_bloqueos" },
+            "defensas": { "$ref": "#/definitions/stats_defensas" },
+            "puntos_totales": { "type": "number" },
+            "errores_totales": { "type": "number" },
+            "score_neto": { "type": "number" }
+          }
+        }
+      }
+    },
+    "stats_saques": {
+      "type": "object",
+      "properties": {
+        "total_intentos": { "type": "number" },
+        "aces": { "type": "number" },
+        "errores": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "stats_recepciones": {
+      "type": "object",
+      "properties": {
+        "total": { "type": "number" },
+        "perfectas_A": { "type": "number" },
+        "positivas_B": { "type": "number" },
+        "regulares_C": { "type": "number" },
+        "errores": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "stats_colocaciones": {
+      "type": "object",
+      "properties": {
+        "total": { "type": "number" },
+        "perfectas": { "type": "number" },
+        "asistencias_punto": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "stats_ataques": {
+      "type": "object",
+      "properties": {
+        "total_intentos": { "type": "number" },
+        "puntos_directos": { "type": "number" },
+        "kills": { "type": "number" },
+        "bloqueados": { "type": "number" },
+        "errores": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "stats_bloqueos": {
+      "type": "object",
+      "properties": {
+        "total_participaciones": { "type": "number" },
+        "puntos_directos": { "type": "number" },
+        "touches": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "stats_defensas": {
+      "type": "object",
+      "properties": {
+        "total_intentos": { "type": "number" },
+        "exitosas": { "type": "number" },
+        "efectividad_porcentaje": { "type": ["number", "string"] }
+      }
+    },
+    "categoria_rendimiento": {
+      "type": "object",
+      "properties": {
+        "A": { "type": "number" },
+        "B": { "type": "number" },
+        "C": { "type": "number" },
+        "Error": { "type": "number" }
+      }
+    }
+  }
+}
