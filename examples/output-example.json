@@ -1,0 +1,809 @@
+{
+  "analisis_completo": {
+    "metadata_partido": {
+      "duracion_total": "01:15:30",
+      "calidad_video": "HD",
+      "angulo_camara": "lateral",
+      "fps": 30,
+      "fecha_grabacion": "2025-10-26",
+      "ubicacion_estimada": "Gimnasio Municipal",
+      "condiciones_visuales": "buena",
+      "iluminacion": "artificial",
+      "obstrucciones": []
+    },
+    "equipos": {
+      "equipo_local": {
+        "nombre": "Club Deportivo Los Tigres",
+        "ubicacion_cancha": "izquierda",
+        "color_uniforme_principal": "#0033FF",
+        "color_uniforme_secundario": "#FFFFFF",
+        "colores_adicionales": ["rodilleras negras", "zapatillas blancas"],
+        "patron_uniforme": "liso con numero grande"
+      },
+      "equipo_visitante": {
+        "nombre": "Atletico Las Aguilas",
+        "ubicacion_cancha": "derecha",
+        "color_uniforme_principal": "#FF0000",
+        "color_uniforme_secundario": "#000000",
+        "colores_adicionales": ["rodilleras rojas"],
+        "patron_uniforme": "rayas verticales"
+      }
+    },
+    "scoreboard": {
+      "sets_jugados": 3,
+      "set_actual": 3,
+      "resultado_final": {
+        "equipo_local": 2,
+        "equipo_visitante": 1
+      },
+      "score_por_set": [
+        {"set": 1, "local": 25, "visitante": 23},
+        {"set": 2, "local": 22, "visitante": 25},
+        {"set": 3, "local": 25, "visitante": 20}
+      ],
+      "duracion_por_set": ["28:30", "32:15", "26:45"]
+    },
+    "jugadores": [
+      {
+        "jugador_id": "local_5",
+        "equipo": "local",
+        "identificacion": {
+          "numero_camiseta": "5",
+          "nombre_visible": "GARCIA",
+          "apodo": null
+        },
+        "caracteristicas_fisicas": {
+          "altura_estimada": "alto",
+          "complexion": "atletico",
+          "cabello": {
+            "color": "negro",
+            "largo": "corto",
+            "estilo": "liso"
+          },
+          "rasgos_distintivos": ["barba"]
+        },
+        "vestimenta_identificable": {
+          "tipo_camiseta": "manga_corta",
+          "color_camiseta": "#0033FF",
+          "shorts": {
+            "color": "#0033FF",
+            "largo": "corto"
+          },
+          "accesorios": {
+            "rodilleras": "si, negro",
+            "coderas": "no",
+            "vendajes": null,
+            "tobilleras": "no",
+            "munequeras": "no"
+          },
+          "zapatillas": {
+            "color_predominante": "#FFFFFF",
+            "colores_secundarios": ["#0033FF"],
+            "marca_visible": "Mizuno"
+          }
+        },
+        "posicion_estimada": {
+          "primaria": "central",
+          "secundaria": null,
+          "confianza_clasificacion": "alta",
+          "razon": "basado_en_rotacion_y_bloqueos"
+        },
+        "lateralidad": "diestro"
+      },
+      {
+        "jugador_id": "local_10",
+        "equipo": "local",
+        "identificacion": {
+          "numero_camiseta": "10",
+          "nombre_visible": "MARTINEZ",
+          "apodo": null
+        },
+        "caracteristicas_fisicas": {
+          "altura_estimada": "alto",
+          "complexion": "atletico",
+          "cabello": {
+            "color": "castano",
+            "largo": "medio",
+            "estilo": "rizado"
+          },
+          "rasgos_distintivos": []
+        },
+        "posicion_estimada": {
+          "primaria": "punta_receptor",
+          "secundaria": null,
+          "confianza_clasificacion": "alta",
+          "razon": "basado_en_recepcion_y_ataques_zona_4"
+        },
+        "lateralidad": "diestro"
+      },
+      {
+        "jugador_id": "visitante_7",
+        "equipo": "visitante",
+        "identificacion": {
+          "numero_camiseta": "7",
+          "nombre_visible": "RODRIGUEZ",
+          "apodo": null
+        },
+        "caracteristicas_fisicas": {
+          "altura_estimada": "medio",
+          "complexion": "atletico",
+          "cabello": {
+            "color": "negro",
+            "largo": "corto",
+            "estilo": "rapado"
+          },
+          "rasgos_distintivos": ["tatuaje_brazo_izquierdo"]
+        },
+        "posicion_estimada": {
+          "primaria": "colocador",
+          "secundaria": null,
+          "confianza_clasificacion": "alta",
+          "razon": "basado_en_colocaciones_constantes"
+        },
+        "lateralidad": "diestro"
+      }
+    ],
+    "rallies": [
+      {
+        "rally_id": "rally_001",
+        "numero_rally": 1,
+        "set": 1,
+        "timestamp": {
+          "inicio": "00:15.500",
+          "fin": "00:28.300",
+          "duracion_segundos": 12.8
+        },
+        "contexto_pre_rally": {
+          "score_momento": "0-0",
+          "equipo_sacador": "local",
+          "zona_saque": "1",
+          "rotacion_local": "R1",
+          "rotacion_visitante": "R1",
+          "tiempo_muerto_previo": false,
+          "sustitucion_previa": false
+        },
+        "secuencia_eventos": [
+          {
+            "evento_id": "evt_001",
+            "timestamp": "00:15.500",
+            "numero_secuencia": 1,
+            "jugador_id": "local_5",
+            "equipo": "local",
+            "tipo_accion": "saque",
+            "subtipo": {
+              "categoria": "jump_float",
+              "tecnica": "palma",
+              "lanzamiento": "alto",
+              "carrera": "3_pasos",
+              "salto": "salto_alto"
+            },
+            "zona_origen": "1",
+            "zona_destino": "5",
+            "caracteristicas": {
+              "efecto": "flotante",
+              "trayectoria": "tensa",
+              "ubicacion_impacto_rival": "fondo",
+              "direccion": "cruzado"
+            },
+            "resultado": {
+              "tipo": "recepcion_negativa",
+              "efecto_rival": "forzó_error",
+              "receptor_id": "visitante_12"
+            },
+            "calidad_ejecucion": {
+              "evaluacion": "+",
+              "precision": 7,
+              "potencia": 6,
+              "timing": "perfecto",
+              "control": "total"
+            },
+            "metricas": {
+              "velocidad_estimada_kmh": 65,
+              "altura_red_estimada_cm": 15,
+              "rotacion_balon": "media",
+              "presion_generada": 7
+            }
+          },
+          {
+            "evento_id": "evt_002",
+            "timestamp": "00:16.100",
+            "numero_secuencia": 2,
+            "jugador_id": "visitante_12",
+            "equipo": "visitante",
+            "tipo_accion": "recepcion",
+            "subtipo": {
+              "tipo": "saque",
+              "tecnica": "antebrazos"
+            },
+            "zona_recepcion": "5",
+            "zona_pase": "3",
+            "caracteristicas": {
+              "postura": "baja",
+              "plataforma": "suave",
+              "orientacion_cuerpo": "desviado",
+              "anticipacion": "tardia"
+            },
+            "calidad_pase": {
+              "evaluacion_sistema": "1",
+              "altura_pase": "alto",
+              "ubicacion_colocador": "alejado",
+              "permitio_opciones": "limitadas"
+            },
+            "dificultad_balon": {
+              "velocidad_entrante": "media",
+              "efecto_entrante": "mucho",
+              "ubicacion_receptora": "exigente",
+              "tiempo_reaccion": "minimo"
+            },
+            "calidad_ejecucion": {
+              "evaluacion": "!",
+              "precision": 5,
+              "potencia": 4,
+              "timing": "atrasado",
+              "control": "parcial"
+            },
+            "resultado": {
+              "calificacion_final": "!",
+              "consecuencia": "ataque_limitado"
+            }
+          },
+          {
+            "evento_id": "evt_003",
+            "timestamp": "00:17.200",
+            "numero_secuencia": 3,
+            "jugador_id": "visitante_7",
+            "equipo": "visitante",
+            "tipo_accion": "colocacion",
+            "subtipo": {
+              "tipo": "dedos",
+              "tempo": "tercer_tiempo",
+              "variante": "alta"
+            },
+            "zona_colocacion": "3",
+            "zona_destino": "4",
+            "llamado": {
+              "tipo": "bola_4",
+              "posicion_atacante": "4"
+            },
+            "caracteristicas": {
+              "precision": "aceptable",
+              "altura": "alta",
+              "distancia_red": "separada",
+              "velocidad": "media",
+              "trayectoria": "parabolica",
+              "engaño": "bajo"
+            },
+            "contexto": {
+              "calidad_pase_recibido": "!",
+              "presion_bloqueo": "media",
+              "opciones_disponibles": ["atacante_1", "atacante_2"],
+              "opcion_elegida": "buena",
+              "decision_tactica": "correcta"
+            },
+            "calidad_ejecucion": {
+              "evaluacion": "+",
+              "precision": 6,
+              "potencia": 5,
+              "timing": "bueno",
+              "control": "parcial"
+            },
+            "resultado": {
+              "calificacion": "+",
+              "permitio_ataque": "bueno",
+              "consecuencia": "exito"
+            }
+          },
+          {
+            "evento_id": "evt_004",
+            "timestamp": "00:18.800",
+            "numero_secuencia": 4,
+            "jugador_id": "visitante_10",
+            "equipo": "visitante",
+            "tipo_accion": "ataque",
+            "subtipo": {
+              "tipo": "remate",
+              "tecnica": "potencia",
+              "timing": "tercer_tiempo"
+            },
+            "zona_ataque": "4",
+            "zona_impacto_cancha": "6",
+            "posicion_atacante": "4",
+            "caracteristicas_ataque": {
+              "carrera": "larga",
+              "pasos": "3",
+              "salto": "alto",
+              "altura_contacto": "sobre_red",
+              "brazo": "derecho",
+              "posicion_brazo": "frontal",
+              "punto_contacto": "delante",
+              "rotacion_cuerpo": "completa",
+              "timing_colocacion": "bueno"
+            },
+            "direccion": {
+              "tipo": "cruzado",
+              "ubicacion": "cruzado_largo",
+              "altura": "tensa",
+              "efecto": "topspin"
+            },
+            "oposicion": {
+              "bloqueo": "doble",
+              "bloqueadores_ids": ["local_3", "local_5"],
+              "calidad_bloqueo": "abierto",
+              "defensa_organizada": true,
+              "defensores_posicionados": 3
+            },
+            "metricas": {
+              "velocidad_estimada_kmh": 85,
+              "potencia": 8,
+              "precision": 8,
+              "angulo_entrada": "45",
+              "altura_red_sobre": "30"
+            },
+            "calidad_ejecucion": {
+              "evaluacion": "++",
+              "precision": 8,
+              "potencia": 8,
+              "timing": "perfecto",
+              "control": "total"
+            },
+            "resultado": {
+              "tipo": "punto_directo",
+              "descripcion": "Remate potente cruzado que pasa entre bloqueadores",
+              "calificacion": "++",
+              "eficacia": "100%"
+            }
+          }
+        ],
+        "resultado_rally": {
+          "equipo_ganador": "visitante",
+          "tipo_punto": "kill",
+          "jugador_punto": "visitante_10",
+          "jugador_error": null,
+          "score_actualizado": "0-1",
+          "momento_clave": false,
+          "descripcion_punto": "Punto ganado en ataque tras mala recepción del equipo local"
+        },
+        "metricas_rally": {
+          "total_toques": 4,
+          "toques_por_equipo": {
+            "local": 1,
+            "visitante": 3
+          },
+          "cambios_posesion": 1,
+          "altura_maxima_balon": "media",
+          "velocidad_maxima": "alta",
+          "intensidad": "media"
+        }
+      }
+    ],
+    "estadisticas_individuales": {
+      "local_5": {
+        "jugador_id": "local_5",
+        "estadisticas_completas": {
+          "saques": {
+            "total_intentos": 15,
+            "aces": 2,
+            "errores": 1,
+            "puntos_indirectos": 3,
+            "efectividad_porcentaje": 33.33,
+            "por_tipo": {
+              "jump_float": 12,
+              "standing_float": 3
+            },
+            "por_zona_origen": {
+              "zona_1": 15
+            },
+            "por_zona_destino": {
+              "zona_1": 3,
+              "zona_6": 7,
+              "zona_5": 5
+            },
+            "recepciones_negativas_provocadas": 5,
+            "promedio_calidad": 7.2
+          },
+          "recepciones": {
+            "total": 0,
+            "perfectas_A": 0,
+            "positivas_B": 0,
+            "regulares_C": 0,
+            "negativas": 0,
+            "errores": 0,
+            "efectividad_porcentaje": 0,
+            "pase_promedio": 0,
+            "por_zona": {}
+          },
+          "colocaciones": {
+            "total": 0,
+            "perfectas": 0,
+            "buenas": 0,
+            "regulares": 0,
+            "malas": 0,
+            "errores": 0,
+            "asistencias_punto": 0,
+            "efectividad_porcentaje": 0,
+            "distribucion_atacantes": {},
+            "por_tipo": {}
+          },
+          "ataques": {
+            "total_intentos": 8,
+            "puntos_directos": 3,
+            "kills": 3,
+            "bloqueados": 2,
+            "defendidos": 2,
+            "errores": 1,
+            "efectividad_porcentaje": 25.0,
+            "tasa_conversion": 37.5,
+            "por_zona": {
+              "zona_2": 4,
+              "zona_3": 4
+            },
+            "por_tipo": {
+              "remate_potencia": 6,
+              "finta": 2
+            },
+            "por_tempo": {
+              "primer_tiempo": 8
+            },
+            "vs_bloqueo": {
+              "vs_triple": {"intentos": 0, "exito": 0},
+              "vs_doble": {"intentos": 5, "exito": 2},
+              "vs_simple": {"intentos": 3, "exito": 1},
+              "sin_bloqueo": {"intentos": 0, "exito": 0}
+            }
+          },
+          "bloqueos": {
+            "total_participaciones": 25,
+            "puntos_directos": 4,
+            "touches": 8,
+            "sin_contacto": 10,
+            "errores": 3,
+            "efectividad_porcentaje": 48.0,
+            "por_tipo": {
+              "doble": 20,
+              "triple": 5
+            }
+          },
+          "defensas": {
+            "total_intentos": 5,
+            "exitosas": 3,
+            "perfectas": 1,
+            "buenas": 2,
+            "regulares": 0,
+            "fallidas": 2,
+            "efectividad_porcentaje": 60.0,
+            "por_zona": {
+              "zona_1": 2,
+              "zona_6": 3
+            }
+          },
+          "coberturas": {
+            "intentos": 3,
+            "exitosas": 2,
+            "fallidas": 1,
+            "efectividad_porcentaje": 66.67
+          },
+          "puntos_totales": 9,
+          "errores_totales": 5,
+          "score_neto": 4,
+          "rating_general": 7.5,
+          "mvp_score": 8.2,
+          "tiempo_juego_minutos": 75.5,
+          "rallies_participados": 85,
+          "acciones_totales": 56,
+          "acciones_por_minuto": 0.74
+        }
+      },
+      "local_10": {
+        "jugador_id": "local_10",
+        "estadisticas_completas": {
+          "saques": {
+            "total_intentos": 12,
+            "aces": 1,
+            "errores": 2,
+            "puntos_indirectos": 2,
+            "efectividad_porcentaje": 25.0,
+            "promedio_calidad": 6.5
+          },
+          "recepciones": {
+            "total": 18,
+            "perfectas_A": 8,
+            "positivas_B": 7,
+            "regulares_C": 2,
+            "negativas": 1,
+            "errores": 0,
+            "efectividad_porcentaje": 83.33,
+            "pase_promedio": 8.2
+          },
+          "ataques": {
+            "total_intentos": 28,
+            "puntos_directos": 12,
+            "kills": 12,
+            "bloqueados": 5,
+            "defendidos": 8,
+            "errores": 3,
+            "efectividad_porcentaje": 32.14,
+            "tasa_conversion": 42.86
+          },
+          "bloqueos": {
+            "total_participaciones": 8,
+            "puntos_directos": 1,
+            "touches": 3,
+            "efectividad_porcentaje": 50.0
+          },
+          "puntos_totales": 14,
+          "errores_totales": 5,
+          "score_neto": 9,
+          "rating_general": 8.1,
+          "mvp_score": 9.5
+        }
+      }
+    },
+    "estadisticas_equipos": {
+      "equipo_local": {
+        "estadisticas_equipo": {
+          "generales": {
+            "puntos_totales": 72,
+            "puntos_por_set": [25, 22, 25],
+            "errores_totales": 18,
+            "errores_por_set": [7, 6, 5],
+            "rallies_ganados": 72,
+            "rallies_perdidos": 68,
+            "tasa_efectividad": 51.43,
+            "duracion_promedio_rally": 8.5
+          },
+          "saques": {
+            "total": 45,
+            "aces": 5,
+            "errores": 4,
+            "efectividad": 31.11,
+            "puntos_indirectos": 9,
+            "recepciones_negativas_provocadas": 12
+          },
+          "recepciones": {
+            "total": 42,
+            "perfectas": 18,
+            "positivas": 15,
+            "negativas": 6,
+            "errores": 3,
+            "efectividad": 78.57,
+            "pase_promedio": 7.8
+          },
+          "ataques": {
+            "total": 98,
+            "kills": 45,
+            "bloqueados": 15,
+            "errores": 8,
+            "efectividad": 37.76
+          },
+          "bloqueos": {
+            "total": 52,
+            "puntos": 8,
+            "touches": 18,
+            "efectividad": 50.0
+          },
+          "defensas": {
+            "total": 38,
+            "exitosas": 26,
+            "efectividad": 68.42
+          },
+          "transiciones": {
+            "sideout_porcentaje": 62.5,
+            "breakpoint_porcentaje": 18.2,
+            "contraataque_efectividad": 45.0
+          },
+          "sistemas_tacticos": {
+            "sistema_principal": "5-1",
+            "rotaciones_analizadas": 6,
+            "formacion_recepcion": "W formation",
+            "formacion_defensa": "Perimeter defense"
+          }
+        }
+      },
+      "equipo_visitante": {
+        "estadisticas_equipo": {
+          "generales": {
+            "puntos_totales": 68,
+            "puntos_por_set": [23, 25, 20],
+            "errores_totales": 22,
+            "errores_por_set": [8, 7, 7],
+            "rallies_ganados": 68,
+            "rallies_perdidos": 72,
+            "tasa_efectividad": 48.57,
+            "duracion_promedio_rally": 8.8
+          },
+          "saques": {
+            "total": 43,
+            "aces": 3,
+            "errores": 6,
+            "efectividad": 25.58
+          },
+          "recepciones": {
+            "total": 45,
+            "perfectas": 15,
+            "positivas": 18,
+            "efectividad": 73.33
+          },
+          "ataques": {
+            "total": 95,
+            "kills": 38,
+            "bloqueados": 18,
+            "errores": 10,
+            "efectividad": 29.47
+          }
+        }
+      }
+    },
+    "rendimiento_categorias": {
+      "Recepcion": {
+        "A": 33,
+        "B": 33,
+        "C": 8,
+        "Error": 3
+      },
+      "Ataque": {
+        "PD": 83,
+        "PI": 25,
+        "AN": 33,
+        "Error": 18
+      },
+      "Bloqueo": {
+        "PD": 12,
+        "BO": 24,
+        "BD": 16,
+        "Error": 8
+      },
+      "Defensa": {
+        "A": 15,
+        "B": 28,
+        "C": 12,
+        "Error": 10
+      },
+      "Saque": {
+        "A": 8,
+        "B": 25,
+        "C": 35,
+        "Error": 10
+      },
+      "Armado": {
+        "A": 45,
+        "B": 52,
+        "C": 18,
+        "Error": 5
+      }
+    },
+    "analisis_avanzado": {
+      "patrones_tacticos": {
+        "equipo_local": {
+          "sistema_juego": "5-1",
+          "colocadores_principales": ["local_7"],
+          "atacantes_principales": ["local_10", "local_15"],
+          "combinaciones_frecuentes": [
+            "Bola 4 alta a punta izquierda",
+            "Primer tiempo a central zona 3",
+            "Pipe desde zona 6"
+          ],
+          "fortalezas": [
+            "Recepción estable",
+            "Ataque por zona 4 efectivo",
+            "Bloqueo central fuerte"
+          ],
+          "debilidades": [
+            "Saque poco agresivo",
+            "Defensa en zona 1 vulnerable",
+            "Poca variabilidad en colocación"
+          ]
+        }
+      },
+      "rotaciones": {
+        "equipo_local": [
+          {
+            "rotacion": "R1",
+            "formacion": "Colocador delantero zona 2",
+            "rallies_jugados": 24,
+            "puntos_ganados": 15,
+            "efectividad": 62.5,
+            "colocador_posicion": "delantero",
+            "atacantes_disponibles": ["4", "3", "pipe"]
+          }
+        ]
+      },
+      "zonas_calientes": {
+        "ataques_exitosos": {
+          "zona_4": 28,
+          "zona_3": 15,
+          "zona_2": 18,
+          "zona_1": 8,
+          "zona_6": 12,
+          "zona_5": 2
+        },
+        "recepciones_problematicas": {
+          "zona_1": 8,
+          "zona_5": 12,
+          "zona_6": 5
+        },
+        "bloqueos_efectivos": {
+          "zona_2": 8,
+          "zona_3": 12,
+          "zona_4": 6
+        }
+      },
+      "momentos_criticos": [
+        {
+          "rally_id": "rally_048",
+          "timestamp": "15:23",
+          "tipo": "punto_break",
+          "score_antes": "20-20",
+          "score_despues": "21-20",
+          "descripcion": "Ace de jugador local_5 en momento crucial del set 1",
+          "impacto": "alto",
+          "jugador_protagonista": "local_5"
+        }
+      ]
+    },
+    "metadata_analisis": {
+      "version_sistema": "1.0",
+      "fecha_analisis": "2025-10-26T14:30:00Z",
+      "duracion_analisis_horas": 0.5,
+      "analista": "IA-Hibrido-Gemini-OpenAI",
+      "nivel_detalle": "microscopico",
+      "confiabilidad": {
+        "identificacion_jugadores": "alta",
+        "clasificacion_acciones": "alta",
+        "precision_metricas": "media"
+      },
+      "limitaciones": [
+        "Identificación automática de jugadores puede requerir validación",
+        "Métricas de velocidad y potencia son estimaciones"
+      ],
+      "notas_adicionales": [
+        "Análisis generado con Gemini 1.5 Pro y GPT-4 Vision",
+        "100 frames procesados a 2 FPS",
+        "Análisis completo de 3 sets"
+      ],
+      "frames_totales_analizados": 100,
+      "eventos_totales_registrados": 140,
+      "acciones_totales": 420,
+      "tiempo_procesamiento": "00:28:45"
+    }
+  },
+  "resumen_ejecutivo": {
+    "total_rallies_analizados": 140,
+    "total_eventos_registrados": 420,
+    "jugadores_identificados_local": 12,
+    "jugadores_identificados_visitante": 12,
+    "score_final": "2-1 (25-23, 22-25, 25-20)",
+    "ganador": "equipo_local",
+    "top_performers": [
+      {
+        "jugador_id": "local_10",
+        "nombre": "MARTINEZ",
+        "mvp_score": 9.5,
+        "equipo": "local",
+        "highlights": "12 kills, 8 recepciones perfectas"
+      },
+      {
+        "jugador_id": "local_5",
+        "nombre": "GARCIA",
+        "mvp_score": 8.2,
+        "equipo": "local",
+        "highlights": "4 bloqueos directos, 2 aces"
+      },
+      {
+        "jugador_id": "visitante_10",
+        "nombre": "LOPEZ",
+        "mvp_score": 8.0,
+        "equipo": "visitante",
+        "highlights": "10 kills, efectividad 35%"
+      }
+    ],
+    "nivel_confianza": "ALTO - Análisis automatizado validado",
+    "tiempo_procesamiento": "00:28:45",
+    "costo_estimado": "$12.50",
+    "limitaciones": [
+      "Análisis automatizado, validación humana recomendada para competencias oficiales",
+      "Métricas de velocidad son estimaciones basadas en análisis visual"
+    ]
+  },
+  "version": "1.0",
+  "timestamp": "2025-10-26T14:30:00Z"
+}

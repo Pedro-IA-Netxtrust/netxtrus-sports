@@ -1,0 +1,248 @@
+{
+  "name": "Volleyball Analysis - Simple (v1.117.0)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "analyze-volleyball",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c1a7c0e8-8e3f-4d0a-9a3e-1b2c3d4e5f6a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [240, 300],
+      "webhookId": "volleyball-analysis-simple"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Procesar input del webhook\nconst videoUrl = $input.item.json.body.video_url || $input.item.json.video_url;\nconst config = $input.item.json.body.config || $input.item.json.config || {};\n\nreturn {\n  video_url: videoUrl,\n  fps: config.fps || 2,\n  max_frames: config.max_frames || 100,\n  detail_level: config.detail_level || 'microscopico',\n  workflow_id: $execution.id,\n  timestamp: new Date().toISOString()\n};"
+      },
+      "id": "d2b8d1f9-9f4e-5e1b-0b4f-2c3d4e5f6g7b",
+      "name": "Process Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "frame_analysis_prompt",
+              "name": "prompt",
+              "value": "=Analiza este video de voleibol frame por frame. Identifica:\n\n1. EQUIPOS:\n- Color de uniforme de cada equipo (código hexadecimal)\n- Nombre del equipo si está visible\n- Ubicación en cancha (izquierda/derecha)\n\n2. JUGADORES (para cada uno):\n- Número de camiseta\n- Equipo (local/visitante)\n- Posición estimada (colocador/opuesto/central/punta/libero)\n- Características distintivas\n\n3. ACCIONES:\nPara cada rally detectado, describe:\n- Timestamp aproximado\n- Secuencia completa de toques\n- Tipo de acción: saque/recepción/colocación/ataque/bloqueo/defensa\n- Jugador que ejecuta (por número)\n- Zona de origen y destino (1-6)\n- Calidad (#/++/+/!/-/-- según sistema)\n- Resultado del rally\n\n4. SCORE:\n- Score visible en cada momento\n- Set actual\n\nResponde en formato JSON estructurado con esta estructura:\n{\n  \"equipos\": {...},\n  \"jugadores\": [...],\n  \"rallies\": [...],\n  \"score\": {...}\n}\n\nSé preciso y detallado en cada análisis.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e3c9e2fa-0g5f-6f2c-1c5g-3d4e5f6g7h8c",
+      "name": "Prepare Prompts",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $credentials.geminiApiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"{{ $json.prompt }}\\n\\nVideo URL: {{ $('Process Input').item.json.video_url }}\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"temperature\": 0.4,\n    \"topK\": 32,\n    \"topP\": 1,\n    \"maxOutputTokens\": 8192\n  }\n}",
+        "options": {}
+      },
+      "id": "f4d0f3fb-1h6g-7g3d-2d6h-4e5f6g7h8i9d",
+      "name": "Gemini Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 200],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gemini_credentials",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "openai_prompt",
+              "name": "detailed_prompt",
+              "value": "=Basándote en este análisis preliminar de un partido de voleibol, proporciona un análisis DETALLADO de cada acción:\n\nAnálisis previo:\n{{ $json.candidates[0].content.parts[0].text }}\n\nPara CADA rally identificado, analiza en detalle:\n\n1. SAQUE:\n- Tipo exacto (jump float/topspin/standing)\n- Velocidad estimada\n- Efecto del balón\n- Calificación (#/++/+/!/-/--)\n- Resultado (ace/error/recepción negativa/positiva)\n\n2. RECEPCIÓN:\n- Técnica usada (antebrazos/dedos)\n- Calidad del pase (A/B/C/Error)\n- Opciones de ataque generadas\n\n3. COLOCACIÓN:\n- Tipo de bola (alta/media/rápida/back/pipe)\n- Tempo (1°/2°/3° tiempo)\n- Precisión y decisión táctica\n\n4. ATAQUE:\n- Tipo (potencia/colocado/finta)\n- Dirección (paralelo/cruzado)\n- Contra qué bloqueo (triple/doble/simple/sin)\n- Resultado (kill/bloqueado/defendido/error)\n- Potencia estimada (1-10)\n\n5. ESTADÍSTICAS:\nCalcula para cada jugador:\n- Saques: total, aces, errores, efectividad%\n- Recepciones: A/B/C/errores, efectividad%\n- Ataques: kills, bloqueados, errores, efectividad%\n- Bloqueos: puntos directos, touches\n- Rating general (1-10)\n\nRespuesta en JSON con estructura completa de estadísticas.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "g5e1g4gc-2i7h-8h4e-3e7i-5f6g7h8i9j0e",
+      "name": "Prepare Detailed Analysis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4-turbo-preview\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un analista técnico experto en voleibol con conocimiento profundo de estadísticas y análisis táctico. Usa el sistema de calificación: # (excelente), ++ (muy bueno), + (bueno), ! (regular), - (malo), -- (error).\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.detailed_prompt }}\"\n    }\n  ],\n  \"temperature\": 0.3,\n  \"max_tokens\": 4000,\n  \"response_format\": { \"type\": \"json_object\" }\n}",
+        "options": {}
+      },
+      "id": "h6f2h5hd-3j8i-9i5f-4f8j-6g7h8i9j0k1f",
+      "name": "OpenAI Detailed Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 400],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge Gemini and OpenAI results\nconst geminiResult = $input.first().json;\nconst openaiResult = $input.last().json;\n\n// Parse Gemini response\nlet geminiData = {};\ntry {\n  const geminiText = geminiResult.candidates[0].content.parts[0].text;\n  // Try to extract JSON from text\n  const jsonMatch = geminiText.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    geminiData = JSON.parse(jsonMatch[0]);\n  }\n} catch (e) {\n  console.error('Error parsing Gemini response:', e);\n}\n\n// Parse OpenAI response\nlet openaiData = {};\ntry {\n  const content = openaiResult.choices[0].message.content;\n  openaiData = JSON.parse(content);\n} catch (e) {\n  console.error('Error parsing OpenAI response:', e);\n}\n\n// Merge results\nconst analisisCompleto = {\n  metadata_partido: {\n    fecha_analisis: new Date().toISOString(),\n    video_url: $('Process Input').item.json.video_url,\n    workflow_id: $('Process Input').item.json.workflow_id\n  },\n  equipos: geminiData.equipos || {},\n  jugadores: geminiData.jugadores || [],\n  rallies: openaiData.rallies || geminiData.rallies || [],\n  estadisticas_individuales: openaiData.estadisticas_individuales || {},\n  estadisticas_equipos: openaiData.estadisticas_equipos || {},\n  score: geminiData.score || {},\n  metadata_analisis: {\n    version_sistema: '1.0',\n    fecha_analisis: new Date().toISOString(),\n    nivel_detalle: $('Process Input').item.json.detail_level,\n    analista: 'IA-Hibrido-Gemini-OpenAI',\n    confiabilidad: {\n      identificacion_jugadores: 'media',\n      clasificacion_acciones: 'alta',\n      precision_metricas: 'media'\n    }\n  }\n};\n\nconst resumenEjecutivo = {\n  total_rallies_analizados: (analisisCompleto.rallies || []).length,\n  jugadores_identificados: (analisisCompleto.jugadores || []).length,\n  nivel_confianza: 'MEDIO - Análisis automatizado',\n  timestamp: new Date().toISOString()\n};\n\nreturn {\n  analisis_completo: analisisCompleto,\n  resumen_ejecutivo: resumenEjecutivo,\n  raw_responses: {\n    gemini: geminiResult,\n    openai: openaiResult\n  }\n};"
+      },
+      "id": "i7g3i6ie-4k9j-0j6g-5g9k-7h8i9j0k1l2g",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "id": "j8h4j7jf-5l0k-1k7h-6h0l-8i9j0k1l2m3h",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1560, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Input": {
+      "main": [
+        [
+          {
+            "node": "Prepare Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Prompts": {
+      "main": [
+        [
+          {
+            "node": "Gemini Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Analysis": {
+      "main": [
+        [
+          {
+            "node": "Prepare Detailed Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Detailed Analysis": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Detailed Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Detailed Analysis": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2025-10-26T15:00:00.000Z",
+  "versionId": "1.0-simple"
+}

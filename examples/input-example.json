@@ -1,0 +1,17 @@
+{
+  "video_url": "https://example.com/partido-voleibol-ejemplo.mp4",
+  "config": {
+    "fps": 2,
+    "max_frames": 100,
+    "detail_level": "microscopico",
+    "enable_player_tracking": true,
+    "enable_statistics": true,
+    "enable_advanced_analysis": true
+  },
+  "metadata": {
+    "partido_nombre": "Semifinal Liga Nacional 2025",
+    "fecha": "2025-10-26",
+    "categoria": "Masculino Senior",
+    "torneo": "Liga Nacional de Voleibol"
+  }
+}
